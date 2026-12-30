@@ -1,0 +1,48 @@
+name: Bug Report
+description: Report an unexpected error, crash, or incorrect CLI output
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue. Please fill out the details below so we can reproduce it quickly.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: Describe what went wrong and what you expected to happen...
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command & Steps to Reproduce
+      description: Paste the exact command and arguments you ran.
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11
+        - Windows 10
+        - Windows Server
+        - Linux (Ubuntu / Debian / RHEL)
+        - macOS
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Tool & Runtime Version
+      placeholder: e.g. v1.0.0 (MSI / PS1 / Python 3.12)
+    validations:
+      required: true
