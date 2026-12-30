@@ -1,0 +1,22 @@
+name: Feature Request
+description: Suggest a new CLI flag, output format, or enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case / Problem
+      description: What workflow or problem would this feature solve?
+      placeholder: I'm often running this tool in CI/CD and would like...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how the CLI flag or behavior should work.
+      placeholder: Add a --format csv flag that outputs...
+    validations:
+      required: true
