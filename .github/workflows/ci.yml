@@ -1,0 +1,69 @@
+name: CI & Release Integrity
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  release:
+    types: [ published ]
+
+permissions:
+  contents: write
+
+jobs:
+  verify-code:
+    name: Syntax & Runtime Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compile & verify Python scripts
+        run: |
+          python3 -m py_compile *.py
+          for script in *.py; do
+            python3 "$script" --help > /dev/null
+          done
+
+  generate-checksums:
+    name: Generate Release SHA-256 Checksums
+    needs: verify-code
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release assets
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const release = await github.rest.repos.getRelease({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              release_id: context.payload.release.id
+            });
+            fs.mkdirSync('assets', { recursive: true });
+            for (const asset of release.data.assets) {
+              if (asset.name === 'checksums.txt') continue;
+              const res = await fetch(asset.browser_download_url);
+              const buf = Buffer.from(await res.arrayBuffer());
+              fs.writeFileSync(`assets/\${asset.name}`, buf);
+            }
+
+      - name: Compute SHA-256 hashes
+        run: |
+          cd assets
+          if [ "$(ls -A .)" ]; then
+            sha256sum * > ../checksums.txt
+          fi
+
+      - name: Upload checksums.txt to Release
+        if: hashFiles('checksums.txt') != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          files: checksums.txt
